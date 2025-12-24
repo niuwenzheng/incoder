@@ -1,0 +1,24 @@
+{
+  "version": "1",
+  "env": {
+    "compiler_version": "4.87"
+  },
+  "files": {
+    "index.kt": {
+      "class": "",
+      "md5": "19a3013db60ff16b4fb77553371aa6869da248ef"
+    },
+    "components/server.kt": {
+      "md5": "7796af7e68d169f3d31da4afd90c25e6e061198a",
+      "class": "GenComponentsServer"
+    },
+    "pages/coder/index.kt": {
+      "class": "GenPagesCoderIndex",
+      "md5": "65c299c73f87a66c4b34bafe768c6c428d7c5a78"
+    },
+    "pages/index/index.kt": {
+      "md5": "83170245724f8cd17db4379882a97c5afa389152",
+      "class": "GenPagesIndexIndex"
+    }
+  }
+}

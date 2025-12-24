@@ -1,0 +1,33 @@
+{
+  "id": "__UNI__B6653E8",
+  "name": "incoder-client",
+  "description": "",
+  "version": {
+    "name": "1.0.0",
+    "code": "100"
+  },
+  "uni-app-x": {
+    "compilerVersion": "4.87"
+  },
+  "app-android": {
+    "distribute": {
+      "modules": {
+        "uni-storage": {},
+        "uni-prompt": {},
+        "uni-exit": {},
+        "uni-network": {},
+        "uni-scanCode": {}
+      },
+      "icons": {
+        "hdpi": "",
+        "xhdpi": "",
+        "xxhdpi": "",
+        "xxxhdpi": ""
+      },
+      "splashScreens": {
+        "default": {}
+      },
+      "permissions": ""
+    }
+  }
+}

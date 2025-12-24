@@ -1,0 +1,23 @@
+<template>
+	<view>
+		<Server />
+		<button @click="toCoder">
+			开始录入
+		</button>
+	</view>
+</template>
+
+<script setup lang="uts">
+	import Server from "../../components/server.uvue"
+	const title = ref('Hello')
+
+	function toCoder() {
+		uni.navigateTo({
+			url: '/pages/coder/index'
+		})
+	}
+</script>
+
+<style>
+	
+</style>

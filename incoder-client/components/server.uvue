@@ -1,0 +1,49 @@
+<template>
+	<view>
+		<view>
+			<view>
+				<p>
+					{{serverHost}}
+				</p>
+				<button v-if="serverHost" @click="scan">重置</button>
+			</view>
+		</view>
+		<view v-if="serverHost === '' " class="uni-padding-wrap uni-common-mt">
+			<view class="uni-btn-v">
+				<button type="primary" @click="scan">扫桌面软件二维码</button>
+			</view>
+		</view>
+	</view>
+</template>
+<script lang="uts" setup>
+	import { ref } from 'vue'
+	import { setServerHost, getServerHost } from '../common/index.uts'
+
+	const serverHost = ref('')
+
+	// 定义扫码方法
+	function scan() {
+		uni.scanCode({
+			success: (res : ScanCodeSuccess) => {
+				console.log('res: ', res);
+				serverHost.value = res.result
+				setServerHost(serverHost.value)
+			},
+			fail: (err : ScanCodeFail) => {
+				console.log('err: ', err);
+			}
+		});
+	}
+
+	async function init() {
+		serverHost.value = await getServerHost();
+	}
+	init()
+</script>
+
+<style>
+	.scan-result {
+		min-height: 25px;
+		line-height: 25px;
+	}
+</style>

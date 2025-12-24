@@ -1,0 +1,74 @@
+<template>
+	<view>
+		<page-head title="录入"></page-head>
+		<view class="uni-padding-wrap uni-common-mt">
+			<view class="scan-result">
+				<input @input="nameValue" :value="name" placeholder="请输入姓名" />
+			</view>
+			<view class="uni-btn-v">
+				<button type="primary" @click="doScan">开始扫码</button>
+			</view>
+		</view>
+	</view>
+</template>
+<script lang="uts" setup>
+	import { ref } from 'vue'
+	import { apiSendData } from '../../api/index.uts'
+	
+	// 定义响应式数据
+	const title = ref('scanCode')
+	const name = ref("")
+
+	function nameValue(e : UniInputEvent) {
+		name.value = e.detail.value
+	}
+
+	function scan() : Promise<string> {
+		return new Promise((res, rej) => {
+			uni.scanCode({
+				success: (data : ScanCodeSuccess) => {
+					res(data.result)
+				},
+				fail: (err : ScanCodeFail) => {
+					rej(err)
+				}
+			});
+		})
+	}
+
+	// 定义扫码方法
+	async function doScan() {
+
+		// 逗号分割
+		const str = await scan()
+		const list : string[] = str.split(',')
+
+		const res = await apiSendData({
+			name: name.value,
+			code: list[3],
+			data: str
+		})
+		if (res.status == "success") {
+			uni.showModal({
+				title: '是否继续？',
+				success: (result : UniShowModalResult) => {
+					if (result.confirm) {
+						doScan()
+					}
+				}
+			})
+		} else {
+			uni.showModal({
+				title: '请求出错',
+			})
+		}
+
+	}
+</script>
+
+<style>
+	.scan-result {
+		min-height: 25px;
+		line-height: 25px;
+	}
+</style>
