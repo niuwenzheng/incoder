@@ -4,6 +4,7 @@ use std::sync::atomic::Ordering;
 use std::sync::mpsc;
 use super::{HTTP_PORT};
 use crate::db;
+use crate::db::InsertResult;
 use crate::types;
 
 // 重新导出类型，使其在外部模块中可见
@@ -37,30 +38,48 @@ async fn handle_data(
     event_sender: web::Data<EventSender>
 ) -> impl Responder {
     let request = data.into_inner();
-    
-    // 存储数据到SQLite数据库
-    match db::insert_code_data(&request.name, &request.code, &request.data) {
-        Ok(_) => println!("Data stored in database successfully"),
-        Err(e) => eprintln!("Failed to store data in database: {}", e),
-    };
-    
-    let response = DataResponse {
-        status: "success".to_string(),
-        message: "Data received and processed successfully".to_string(),
-        received: request.clone()
-    };
 
-    // 通过事件通道发送新数据事件
-    let event = HttpEvent {
-        event_type: "add-new-data".to_string(),
-        data: request
-    };
-    
-    if let Err(e) = event_sender.send(event) {
-        eprintln!("Failed to send event: {}", e);
+    // 存储数据到SQLite数据库（带查重）
+    match db::insert_code_data(&request.name, &request.code, &request.data) {
+        InsertResult::Success => {
+            println!("Data stored in database successfully");
+
+            // 通过事件通道发送新数据事件
+            let event = HttpEvent {
+                event_type: "add-new-data".to_string(),
+                data: request.clone()
+            };
+
+            if let Err(e) = event_sender.send(event) {
+                eprintln!("Failed to send event: {}", e);
+            }
+
+            let response = DataResponse {
+                status: "success".to_string(),
+                message: "Data received and processed successfully".to_string(),
+                received: request
+            };
+            HttpResponse::Ok().json(response)
+        }
+        InsertResult::Duplicate => {
+            println!("Duplicate data rejected: name={}, code={}", request.name, request.code);
+            let response = DataResponse {
+                status: "duplicate".to_string(),
+                message: "数据重复，该记录已存在".to_string(),
+                received: request
+            };
+            HttpResponse::Conflict().json(response)
+        }
+        InsertResult::Error(err_msg) => {
+            eprintln!("Failed to store data in database: {}", err_msg);
+            let response = DataResponse {
+                status: "error".to_string(),
+                message: format!("数据存储失败: {}", err_msg),
+                received: request
+            };
+            HttpResponse::InternalServerError().json(response)
+        }
     }
-    
-    HttpResponse::Ok().json(response)
 }
 
 // 运行HTTP服务器

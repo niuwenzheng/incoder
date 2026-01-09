@@ -2,6 +2,7 @@
 mod db;
 mod http_server;
 mod types;
+use db::InsertResult;
 use http_server::EventSender;
 use calamine::{open_workbook, Xlsx, Reader, DataType};
 use std::path::Path;
@@ -65,10 +66,11 @@ fn set_file_path(path: &str) -> String {
         let code = row.get(1).map(|cell| cell_to_string(cell));
         let data = row.get(2).map(|cell| cell_to_string(cell));
         if let (Some(name), Some(code), Some(data)) = (name, code, data) {
-            // 存储数据到SQLite数据库
+            // 存储数据到SQLite数据库（跳过重复数据）
             match db::insert_code_data(&name, &code, &data) {
-                Ok(_) => println!("Data stored in database successfully"),
-                Err(e) => eprintln!("Failed to store data in database: {}", e),
+                InsertResult::Success => println!("Data stored in database successfully"),
+                InsertResult::Duplicate => println!("Skipped duplicate data: name={}, code={}", name, code),
+                InsertResult::Error(e) => eprintln!("Failed to store data in database: {}", e),
             };
         }
     }
@@ -114,7 +116,11 @@ fn get_http_port() -> String {
 // 数据库相关Tauri命令
 #[tauri::command]
 fn insert_code_data(name: String, code: String, data: String) -> Result<(), String> {
-    db::insert_code_data(&name, &code, &data).map_err(|e| format!("Failed to insert data: {}", e))
+    match db::insert_code_data(&name, &code, &data) {
+        InsertResult::Success => Ok(()),
+        InsertResult::Duplicate => Err("数据重复，该记录已存在".to_string()),
+        InsertResult::Error(e) => Err(format!("Failed to insert data: {}", e)),
+    }
 }
 
 #[tauri::command]

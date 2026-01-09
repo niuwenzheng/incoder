@@ -2,6 +2,14 @@ use dirs;
 use rusqlite::{ffi, params, Connection, Error as SqliteError, Result};
 use std::fs;
 
+// 自定义插入结果类型
+#[derive(Debug)]
+pub enum InsertResult {
+    Success,
+    Duplicate,
+    Error(String),
+}
+
 // 数据库连接函数
 fn get_or_create_db_connection() -> Result<Connection> {
     // 获取应用数据目录
@@ -57,27 +65,61 @@ fn get_or_create_db_connection() -> Result<Connection> {
     Ok(conn)
 }
 
-// 插入或更新数据
-pub fn insert_code_data(name: &str, code: &str, data: &str) -> Result<()> {
+// 插入或更新数据（带查重）
+pub fn insert_code_data(name: &str, code: &str, data: &str) -> InsertResult {
     // 打印输入的值
     println!(
         "insert_code_data: name={}, code={}, data={}",
         name, code, data
     );
 
-    let conn = get_or_create_db_connection()?;
+    let conn = match get_or_create_db_connection() {
+        Ok(c) => c,
+        Err(e) => return InsertResult::Error(format!("数据库连接失败: {}", e)),
+    };
+
+    // 查重：检查是否已存在相同的 name 和 code
+    let existing: Result<Option<i64>> = conn
+        .query_row(
+            "SELECT 1 FROM code_data WHERE name = ?1 AND code = ?2 LIMIT 1",
+            params![name, code],
+            |row| row.get(0),
+        )
+        .map(Some)
+        .or_else(|e| {
+            if matches!(e, SqliteError::QueryReturnedNoRows) {
+                Ok(None)
+            } else {
+                Err(e)
+            }
+        });
+
+    match existing {
+        Ok(Some(_)) => {
+            println!("数据重复: name={}, code={}", name, code);
+            return InsertResult::Duplicate;
+        }
+        Ok(None) => {
+            // 数据不存在，继续插入
+        }
+        Err(e) => {
+            return InsertResult::Error(format!("查询失败: {}", e));
+        }
+    }
+
     let current_time = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs() as i64;
 
-    // 如果没有更新任何行，则插入新数据
-    conn.execute(
-                "INSERT INTO code_data (name, code, data, create_time, update_time) VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![name, code, data, current_time, current_time],
-            )?;
-
-    Ok(())
+    // 插入新数据
+    match conn.execute(
+        "INSERT INTO code_data (name, code, data, create_time, update_time) VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![name, code, data, current_time, current_time],
+    ) {
+        Ok(_) => InsertResult::Success,
+        Err(e) => InsertResult::Error(format!("插入数据失败: {}", e)),
+    }
 }
 
 // 根据name和code更新数据
