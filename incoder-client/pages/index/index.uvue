@@ -1,9 +1,26 @@
 <template>
-	<view>
+	<view class="page-container">
+		<!-- 顶部标题区域 -->
+		<view class="header">
+			<text class="app-title">Incoder</text>
+			<text class="app-subtitle">数据录入助手</text>
+		</view>
+
+		<!-- 服务器配置卡片 -->
 		<Server />
-		<button @click="toCoder">
-			开始录入
-		</button>
+
+		<!-- 开始录入按钮 -->
+		<view class="action-section">
+			<button class="start-btn" @click="toCoder">
+				<text class="btn-icon">📝</text>
+				<text class="btn-text">开始录入</text>
+			</button>
+		</view>
+
+		<!-- 底部装饰 -->
+		<view class="footer">
+			<text class="footer-text">扫码录入 · 高效便捷</text>
+		</view>
 	</view>
 </template>
 
@@ -19,5 +36,72 @@
 </script>
 
 <style>
-	
+	.page-container {
+		padding: 40px 24px;
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* 头部样式 */
+	.header {
+		text-align: center;
+		margin-bottom: 40px;
+	}
+
+	.app-title {
+		font-size: 36px;
+		font-weight: 800;
+		color: #ffffff;
+		letter-spacing: 2px;
+		text-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+	}
+
+	.app-subtitle {
+		display: block;
+		margin-top: 8px;
+		font-size: 16px;
+		color: rgba(255, 255, 255, 0.85);
+		font-weight: 400;
+	}
+
+	/* 操作区域 */
+	.action-section {
+		margin-top: 24px;
+	}
+
+	.start-btn {
+		background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+		border: none;
+		border-radius: 16px;
+		padding: 20px 32px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+	}
+
+	.btn-icon {
+		font-size: 24px;
+		margin-right: 12px;
+	}
+
+	.btn-text {
+		font-size: 18px;
+		font-weight: 600;
+		color: #667eea;
+	}
+
+	/* 底部 */
+	.footer {
+		margin-top: auto;
+		padding-top: 40px;
+		text-align: center;
+	}
+
+	.footer-text {
+		font-size: 13px;
+		color: rgba(255, 255, 255, 0.6);
+	}
 </style>

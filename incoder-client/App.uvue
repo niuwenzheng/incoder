@@ -37,12 +37,116 @@
 </script>
 
 <style>
-	/*每个页面公共css */
+	/* 全局公共样式 */
+
+	/* 页面基础样式 */
+	page {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		min-height: 100vh;
+	}
+
+	/* 布局类 */
 	.uni-row {
 		flex-direction: row;
 	}
 
 	.uni-column {
 		flex-direction: column;
+	}
+
+	/* 通用容器 */
+	.page-container {
+		padding: 20px;
+		min-height: 100vh;
+	}
+
+	/* 卡片样式 */
+	.card {
+		background-color: #ffffff;
+		border-radius: 16px;
+		padding: 24px;
+		margin-bottom: 20px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	/* 主按钮样式 */
+	.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: #ffffff;
+		border: none;
+		border-radius: 12px;
+		padding: 16px 32px;
+		font-size: 16px;
+		font-weight: 600;
+		margin-top: 16px;
+	}
+
+	/* 次要按钮 */
+	.btn-secondary {
+		background-color: #f0f2f5;
+		color: #333333;
+		border: none;
+		border-radius: 12px;
+		padding: 12px 24px;
+		font-size: 14px;
+	}
+
+	/* 输入框样式 */
+	.input-field {
+		background-color: #f8f9fa;
+		border: 2px solid #e9ecef;
+		border-radius: 12px;
+		padding: 16px;
+		font-size: 16px;
+		color: #333333;
+	}
+
+	.input-field:focus {
+		border-color: #667eea;
+	}
+
+	/* 标题样式 */
+	.page-title {
+		font-size: 28px;
+		font-weight: 700;
+		color: #ffffff;
+		text-align: center;
+		margin-bottom: 24px;
+		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	}
+
+	/* 副标题 */
+	.section-title {
+		font-size: 18px;
+		font-weight: 600;
+		color: #333333;
+		margin-bottom: 16px;
+	}
+
+	/* 描述文字 */
+	.desc-text {
+		font-size: 14px;
+		color: #666666;
+		line-height: 1.6;
+	}
+
+	/* 状态标签 */
+	.status-tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 6px 12px;
+		border-radius: 20px;
+		font-size: 12px;
+		font-weight: 500;
+	}
+
+	.status-connected {
+		background-color: #d4edda;
+		color: #155724;
+	}
+
+	.status-disconnected {
+		background-color: #f8d7da;
+		color: #721c24;
 	}
 </style>
