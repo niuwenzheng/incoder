@@ -26,7 +26,7 @@
 				<text class="scan-icon">📱</text>
 			</view>
 			<text class="scan-hint">请扫描桌面软件的二维码完成配对</text>
-			<button class="scan-btn" @click="scan" @touchstart="onScanBtnTouchStart" @touchend="onScanBtnTouchEnd">
+			<button @click="scan" @touchstart="onScanBtnTouchStart" @touchend="onScanBtnTouchEnd">
 				扫码连接
 			</button>
 		</view>
