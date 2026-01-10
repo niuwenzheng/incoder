@@ -109,7 +109,7 @@
 		} else {
 			uni.showModal({
 				title: '录入失败',
-				content: res.message || '请检查网络连接后重试',
+				content: '请检查网络连接后重试',
 				showCancel: false
 			})
 		}

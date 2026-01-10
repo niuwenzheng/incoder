@@ -3,9 +3,9 @@
 		<!-- 卡片标题 -->
 		<view class="card-header">
 			<text class="card-title">服务器连接</text>
-			<view class="status-badge" :class="serverHost ? 'connected' : 'disconnected'">
+			<view class="status-badge" :class="serverHost !== '' ? 'connected' : 'disconnected'">
 				<text class="status-dot"></text>
-				<text class="status-text">{{ serverHost ? '已连接' : '未连接' }}</text>
+				<text class="status-text">{{ serverHost !== '' ? '已连接' : '未连接' }}</text>
 			</view>
 		</view>
 
