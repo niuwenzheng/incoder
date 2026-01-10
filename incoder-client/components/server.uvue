@@ -14,7 +14,7 @@
 			<text class="info-label">当前服务器</text>
 			<text class="server-address">{{ serverHost }}</text>
 			<button class="reset-btn" @click="scan">
-				<text class="reset-text">重新配置</text>
+				重新配置
 			</button>
 		</view>
 
@@ -25,7 +25,7 @@
 			</view>
 			<text class="scan-hint">请扫描桌面软件的二维码完成配对</text>
 			<button class="scan-btn" @click="scan">
-				<text class="scan-btn-text">扫码连接</text>
+				扫码连接
 			</button>
 		</view>
 	</view>
@@ -187,7 +187,6 @@
 
 	.scan-btn {
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		border: none;
 		border-radius: 12px;
 		padding: 14px 32px;
 	}
