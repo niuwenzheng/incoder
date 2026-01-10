@@ -1,18 +1,18 @@
 <template>
 	<scroll-view class="page-container" scroll-y>
 		<!-- 顶部标题区域 -->
-		<view class="header fade-in-down">
+		<view class="header">
 			<text class="app-title">Incoder</text>
 			<text class="app-subtitle">数据录入助手</text>
 		</view>
 
 		<!-- 服务器配置卡片 -->
-		<view class="fade-in-up" style="animation-delay: 0.2s">
+		<view>
 			<Server />
 		</view>
 
 		<!-- 开始录入按钮 -->
-		<view class="action-section fade-in-up" style="animation-delay: 0.4s">
+		<view class="action-section">
 			<button class="start-btn" @click="toCoder" @touchstart="onBtnTouchStart" @touchend="onBtnTouchEnd">
 				<text class="btn-icon">📝</text>
 				<text class="btn-text">开始录入</text>
@@ -20,7 +20,7 @@
 		</view>
 
 		<!-- 底部装饰 -->
-		<view class="footer fade-in" style="animation-delay: 0.6s">
+		<view class="footer">
 			<text class="footer-text">扫码录入 · 高效便捷</text>
 		</view>
 	</scroll-view>
@@ -52,7 +52,7 @@
 		display: flex;
 		flex-direction: column;
 		background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-		min-height: 100vh;
+		min-height: 100%;
 	}
 
 	/* 头部样式 */
@@ -63,7 +63,7 @@
 
 	.app-title {
 		font-size: 36px;
-		font-weight: 800;
+		font-weight: bold;
 		color: #ffffff;
 		letter-spacing: 2px;
 		text-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
@@ -139,7 +139,7 @@
 
 	.btn-text {
 		font-size: 18px;
-		font-weight: 600;
+		font-weight: bold;
 		color: #667eea;
 	}
 
@@ -173,49 +173,5 @@
 
 	.footer-text::after {
 		right: -40px;
-	}
-
-	/* 动画定义 */
-	@keyframes fadeInDown {
-		from {
-			opacity: 0;
-			transform: translateY(-30px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes fadeInUp {
-		from {
-			opacity: 0;
-			transform: translateY(30px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
-
-	.fade-in-down {
-		animation: fadeInDown 0.8s ease-out;
-	}
-
-	.fade-in-up {
-		animation: fadeInUp 0.8s ease-out;
-	}
-
-	.fade-in {
-		animation: fadeIn 0.8s ease-out;
 	}
 </style>

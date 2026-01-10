@@ -1,12 +1,12 @@
 <template>
 	<scroll-view class="page-container" scroll-y>
 		<!-- 页面标题 -->
-		<view class="page-header fade-in-down">
+		<view class="page-header">
 			<text class="page-title">数据录入</text>
 		</view>
 
 		<!-- 录入表单卡片 -->
-		<view class="form-card fade-in-up" style="animation-delay: 0.2s">
+		<view class="form-card">
 			<!-- 姓名输入 -->
 			<view class="form-group">
 				<text class="form-label">录入人姓名</text>
@@ -33,7 +33,7 @@
 			</button>
 
 			<!-- 操作提示 -->
-			<view class="tips-section fade-in" style="animation-delay: 0.4s">
+			<view class="tips-section">
 				<text class="tips-title">操作说明</text>
 				<view class="tips-list">
 					<view class="tip-item">
@@ -156,7 +156,7 @@
 
 	.page-title {
 		font-size: 28px;
-		font-weight: 700;
+		font-weight: bold;
 		color: #ffffff;
 		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	}
@@ -286,7 +286,7 @@
 		border-radius: 12px;
 		color: #ffffff;
 		font-size: 12px;
-		font-weight: 600;
+		font-weight: bold;
 		text-align: center;
 		line-height: 24px;
 		margin-right: 12px;
@@ -295,49 +295,5 @@
 	.tip-text {
 		font-size: 14px;
 		color: #666666;
-	}
-
-	/* 动画定义 */
-	@keyframes fadeInDown {
-		from {
-			opacity: 0;
-			transform: translateY(-30px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes fadeInUp {
-		from {
-			opacity: 0;
-			transform: translateY(30px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
-
-	.fade-in-down {
-		animation: fadeInDown 0.8s ease-out;
-	}
-
-	.fade-in-up {
-		animation: fadeInUp 0.8s ease-out;
-	}
-
-	.fade-in {
-		animation: fadeIn 0.8s ease-out;
 	}
 </style>

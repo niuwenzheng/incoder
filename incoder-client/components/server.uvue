@@ -1,5 +1,5 @@
 <template>
-	<view class="server-card fade-in-up">
+	<view class="server-card">
 		<!-- 卡片标题 -->
 		<view class="card-header">
 			<text class="card-title">服务器连接</text>
@@ -220,27 +220,11 @@
 		transition: all 0.3s ease;
 		color: #ffffff;
 		font-size: 16px;
-		font-weight: 600;
+		font-weight: bold;
 	}
 
 	.scan-btn:active {
 		transform: translateY(2px);
 		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
-	}
-
-	/* 动画定义 */
-	@keyframes fadeInUp {
-		from {
-			opacity: 0;
-			transform: translateY(30px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	.fade-in-up {
-		animation: fadeInUp 0.8s ease-out;
 	}
 </style>
