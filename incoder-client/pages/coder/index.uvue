@@ -1,5 +1,5 @@
 <template>
-	<view class="page-container">
+	<scroll-view class="page-container" scroll-y>
 		<!-- 页面标题 -->
 		<view class="page-header">
 			<text class="page-title">数据录入</text>
@@ -49,7 +49,7 @@
 				</view>
 			</view>
 		</view>
-	</view>
+	</scroll-view>
 </template>
 <script lang="uts" setup>
 	import { ref } from 'vue'
@@ -120,7 +120,9 @@
 <style>
 	.page-container {
 		padding: 24px;
-		min-height: 100vh;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
 	}
 
 	/* 页面头部 */
@@ -192,6 +194,13 @@
 		padding: 0;
 		margin-top: 8px;
 		box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+		transition: all 0.3s ease;
+		width: 100%;
+	}
+
+	.scan-button:active {
+		transform: translateY(2px);
+		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
 	}
 
 	.scan-button-content {

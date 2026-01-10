@@ -3,9 +3,11 @@
 		<!-- 卡片标题 -->
 		<view class="card-header">
 			<text class="card-title">服务器连接</text>
-			<view class="status-badge" :class="serverHost !== '' ? 'connected' : 'disconnected'">
-				<text class="status-dot"></text>
-				<text class="status-text">{{ serverHost !== '' ? '已连接' : '未连接' }}</text>
+			<view class="status-badge" :class="serverHost !== '' ? 'status-badge-connected' : 'status-badge-disconnected'">
+				<text class="status-dot" :class="serverHost !== '' ? 'status-dot-connected' : 'status-dot-disconnected'"></text>
+				<text class="status-text" :class="serverHost !== '' ? 'status-text-connected' : 'status-text-disconnected'">
+					{{ serverHost !== '' ? '已连接' : '未连接' }}
+				</text>
 			</view>
 		</view>
 
@@ -62,6 +64,8 @@
 		border-radius: 20px;
 		padding: 24px;
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+		display: flex;
+		flex-direction: column;
 	}
 
 	/* 卡片头部 */
@@ -88,11 +92,11 @@
 		border-radius: 20px;
 	}
 
-	.status-badge.connected {
+	.status-badge-connected {
 		background-color: #e8f5e9;
 	}
 
-	.status-badge.disconnected {
+	.status-badge-disconnected {
 		background-color: #ffebee;
 	}
 
@@ -103,11 +107,11 @@
 		margin-right: 6px;
 	}
 
-	.connected .status-dot {
+	.status-dot-connected {
 		background-color: #4caf50;
 	}
 
-	.disconnected .status-dot {
+	.status-dot-disconnected {
 		background-color: #f44336;
 	}
 
@@ -116,11 +120,11 @@
 		font-weight: 500;
 	}
 
-	.connected .status-text {
+	.status-text-connected {
 		color: #2e7d32;
 	}
 
-	.disconnected .status-text {
+	.status-text-disconnected {
 		color: #c62828;
 	}
 
@@ -129,6 +133,8 @@
 		background-color: #f8f9fa;
 		border-radius: 12px;
 		padding: 16px;
+		display: flex;
+		flex-direction: column;
 	}
 
 	.info-label {
@@ -142,24 +148,28 @@
 		color: #333333;
 		font-weight: 500;
 		word-break: break-all;
+		margin-bottom: 12px;
 	}
 
 	.reset-btn {
-		margin-top: 12px;
 		background-color: #ffffff;
 		border: 1px solid #e0e0e0;
 		border-radius: 8px;
 		padding: 10px 16px;
+		align-self: flex-start;
+		transition: all 0.3s ease;
 	}
 
-	.reset-text {
-		font-size: 14px;
-		color: #666666;
+	.reset-btn:active {
+		transform: translateY(2px);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 	}
 
 	/* 扫码区域 */
 	.scan-section {
-		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		padding: 20px 0;
 	}
 
@@ -171,7 +181,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		margin: 0 auto 16px;
+		margin-bottom: 16px;
+		box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
 	}
 
 	.scan-icon {
@@ -183,17 +194,22 @@
 		color: #666666;
 		margin-bottom: 20px;
 		line-height: 1.5;
+		text-align: center;
+		padding: 0 20px;
 	}
 
 	.scan-btn {
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 		border-radius: 12px;
 		padding: 14px 32px;
-	}
-
-	.scan-btn-text {
+		transition: all 0.3s ease;
+		color: #ffffff;
 		font-size: 16px;
 		font-weight: 600;
-		color: #ffffff;
+	}
+
+	.scan-btn:active {
+		transform: translateY(2px);
+		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
 	}
 </style>

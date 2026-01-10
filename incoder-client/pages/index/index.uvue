@@ -1,5 +1,5 @@
 <template>
-	<view class="page-container">
+	<scroll-view class="page-container" scroll-y>
 		<!-- 顶部标题区域 -->
 		<view class="header">
 			<text class="app-title">Incoder</text>
@@ -20,7 +20,7 @@
 		<view class="footer">
 			扫码录入 · 高效便捷
 		</view>
-	</view>
+	</scroll-view>
 </template>
 
 <script setup lang="uts">
@@ -37,7 +37,7 @@
 <style>
 	.page-container {
 		padding: 40px 24px;
-		min-height: 100vh;
+		flex: 1;
 		display: flex;
 		flex-direction: column;
 	}
@@ -79,6 +79,13 @@
 		align-items: center;
 		justify-content: center;
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+		transition: all 0.3s ease;
+		width: 100%;
+	}
+
+	.start-btn:active {
+		transform: translateY(2px);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 	}
 
 	.btn-icon {
