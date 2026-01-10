@@ -1,24 +1,27 @@
 <template>
 	<scroll-view class="page-container" scroll-y>
 		<!-- 顶部标题区域 -->
-		<view class="header">
+		<view class="header fade-in-down">
 			<text class="app-title">Incoder</text>
 			<text class="app-subtitle">数据录入助手</text>
 		</view>
 
 		<!-- 服务器配置卡片 -->
-		<Server />
+		<view class="fade-in-up" style="animation-delay: 0.2s">
+			<Server />
+		</view>
 
 		<!-- 开始录入按钮 -->
-		<view class="action-section">
-			<button class="start-btn" @click="toCoder">
-				📝开始录入
+		<view class="action-section fade-in-up" style="animation-delay: 0.4s">
+			<button class="start-btn" @click="toCoder" @touchstart="onBtnTouchStart" @touchend="onBtnTouchEnd">
+				<text class="btn-icon">📝</text>
+				<text class="btn-text">开始录入</text>
 			</button>
 		</view>
 
 		<!-- 底部装饰 -->
-		<view class="footer">
-			扫码录入 · 高效便捷
+		<view class="footer fade-in" style="animation-delay: 0.6s">
+			<text class="footer-text">扫码录入 · 高效便捷</text>
 		</view>
 	</scroll-view>
 </template>
@@ -32,6 +35,14 @@
 			url: '/pages/coder/index'
 		})
 	}
+
+	function onBtnTouchStart() {
+		console.log('按钮按下')
+	}
+
+	function onBtnTouchEnd() {
+		console.log('按钮释放')
+	}
 </script>
 
 <style>
@@ -40,6 +51,8 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
+		background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+		min-height: 100vh;
 	}
 
 	/* 头部样式 */
@@ -79,18 +92,49 @@
 		align-items: center;
 		justify-content: center;
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-		transition: all 0.3s ease;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 		width: 100%;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.start-btn::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 0;
+		height: 0;
+		border-radius: 50%;
+		background: rgba(102, 126, 234, 0.3);
+		transform: translate(-50%, -50%);
+		transition: width 0.6s ease, height 0.6s ease;
+	}
+
+	.start-btn:active::after {
+		width: 300px;
+		height: 300px;
 	}
 
 	.start-btn:active {
-		transform: translateY(2px);
+		transform: scale(0.98) translateY(2px);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+	}
+
+	.start-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
 	}
 
 	.btn-icon {
 		font-size: 24px;
 		margin-right: 12px;
+		display: inline-block;
+		transition: transform 0.3s ease;
+	}
+
+	.start-btn:hover .btn-icon {
+		transform: scale(1.2) rotate(-10deg);
 	}
 
 	.btn-text {
@@ -109,5 +153,69 @@
 	.footer-text {
 		font-size: 13px;
 		color: rgba(255, 255, 255, 0.6);
+		position: relative;
+		display: inline-block;
+	}
+
+	.footer-text::before,
+	.footer-text::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		width: 30px;
+		height: 1px;
+		background: rgba(255, 255, 255, 0.4);
+	}
+
+	.footer-text::before {
+		left: -40px;
+	}
+
+	.footer-text::after {
+		right: -40px;
+	}
+
+	/* 动画定义 */
+	@keyframes fadeInDown {
+		from {
+			opacity: 0;
+			transform: translateY(-30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	.fade-in-down {
+		animation: fadeInDown 0.8s ease-out;
+	}
+
+	.fade-in-up {
+		animation: fadeInUp 0.8s ease-out;
+	}
+
+	.fade-in {
+		animation: fadeIn 0.8s ease-out;
 	}
 </style>

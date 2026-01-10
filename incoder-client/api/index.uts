@@ -19,11 +19,10 @@ export async function apiSendData(data : any) : Promise<ResData> {
 			data,
 			method: 'POST',
 			success: (e : RequestSuccess<ResData>) => {
-				e.data instanceof ResData
 				if(e.data === null){
 					return res({
 						status: 'fail',
-						message: '1'
+						message: '服务器返回数据为空'
 					})
 				}
 				const uData = e.data;
@@ -31,7 +30,10 @@ export async function apiSendData(data : any) : Promise<ResData> {
 				res(uData)
 			},
 			fail: (e : any) => {
-				rej(e)
+				res({
+					status: 'fail',
+					message: '网络请求失败'
+				})
 			},
 		})
 	})

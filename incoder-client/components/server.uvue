@@ -1,5 +1,5 @@
 <template>
-	<view class="server-card">
+	<view class="server-card fade-in-up">
 		<!-- 卡片标题 -->
 		<view class="card-header">
 			<text class="card-title">服务器连接</text>
@@ -15,7 +15,7 @@
 		<view v-if="serverHost" class="server-info">
 			<text class="info-label">当前服务器</text>
 			<text class="server-address">{{ serverHost }}</text>
-			<button class="reset-btn" @click="scan">
+			<button class="reset-btn" @click="scan" @touchstart="onResetBtnTouchStart" @touchend="onResetBtnTouchEnd">
 				重新配置
 			</button>
 		</view>
@@ -26,7 +26,7 @@
 				<text class="scan-icon">📱</text>
 			</view>
 			<text class="scan-hint">请扫描桌面软件的二维码完成配对</text>
-			<button class="scan-btn" @click="scan">
+			<button class="scan-btn" @click="scan" @touchstart="onScanBtnTouchStart" @touchend="onScanBtnTouchEnd">
 				扫码连接
 			</button>
 		</view>
@@ -38,8 +38,7 @@
 
 	const serverHost = ref('')
 
-	// 定义扫码方法
-	function scan() {
+	const scan = () => {
 		uni.scanCode({
 			success: (res : ScanCodeSuccess) => {
 				console.log('res: ', res);
@@ -50,6 +49,22 @@
 				console.log('err: ', err);
 			}
 		});
+	}
+
+	function onScanBtnTouchStart() {
+		console.log('扫码按钮按下')
+	}
+
+	function onScanBtnTouchEnd() {
+		console.log('扫码按钮释放')
+	}
+
+	function onResetBtnTouchStart() {
+		console.log('重新配置按钮按下')
+	}
+
+	function onResetBtnTouchEnd() {
+		console.log('重新配置按钮释放')
 	}
 
 	async function init() {
@@ -211,5 +226,21 @@
 	.scan-btn:active {
 		transform: translateY(2px);
 		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+	}
+
+	/* 动画定义 */
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.fade-in-up {
+		animation: fadeInUp 0.8s ease-out;
 	}
 </style>
