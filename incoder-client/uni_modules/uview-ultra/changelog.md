@@ -1,0 +1,134 @@
+## 4.0.122（2026-01-12）
+fix: 修复swiper-action组件warning
+
+## 4.0.121（2026-01-12）
+fix: 修复sticky组件warning
+
+## 4.0.120（2026-01-12）
+fix: 修复mixin语法问题（uin-app-x）
+
+## 4.0.119（2026-01-10）
+improvment: dropdown组建warning修复
+
+## 4.0.118（2026-01-10）
+improvment: 内置dayjs防止未安装依赖（uni-app）
+
+## 4.0.117（2026-01-09）
+fix: 修复tabs组件props使用相关warning
+
+## 4.0.116（2026-01-09）
+fix: 修复loading-icon组件toString使用warning
+
+## 4.0.115（2026-01-09）
+improvment: 优化getParent方法warning
+
+## 4.0.114（2026-01-09）
+improvment: 修复tag组件warning(uni-app-x)
+
+## 4.0.113（2026-01-08）
+fix: 修复code-input组件animation样式warning
+
+## 4.0.112（2026-01-08）
+fix:  修复count-down数值对比warning
+
+## 4.0.111（2026-01-08）
+fix: 修复loading-icon样式warning
+
+## 4.0.110（2026-01-08）
+fix: 修复qrcode组件在App不显示logo(uni-app)
+
+improvment: qrcode逻辑优化封装(uni-app)
+
+fix: nvue下采用webview支持二维码显示logo(因为gcanvas不支持图片渲染)(uni-app)
+
+## 4.0.109（2026-01-08）
+improvment: 使用官方已经支持的uni.setClipboardData代替三方插件
+
+## 4.0.108（2026-01-07）
+fix: 优化多个组件props增强鸿蒙兼容性
+
+## 4.0.107（2026-01-07）
+fix: 修复count-to组件warning
+
+## 4.0.106（2026-01-07）
+fix: 修复upload组件warning
+
+## 4.0.105（2026-01-07）
+fix: 临时去除qrcode引起报错
+
+## 4.0.104（2026-01-07）
+fix: 修复fles.scss样式兼容性warning
+
+## 4.0.103（2026-01-06）
+fix: 修复--uni-safe-area-inset缺少var
+
+## 4.0.102（2026-01-06）
+fix: 修复i18n的warning
+
+## 4.0.101（2026-01-06）
+fix: property value `inherit` is not supported for `line-height`
+
+## 4.0.100（2026-01-06）
+fix: 修复loading-icon组件颜色样式默认值
+
+## 4.0.99（2026-01-06）
+fix: 修复number-box样式warning
+
+## 4.0.98（2026-01-05）
+fix: 修复loading-page样式warning
+
+## 4.0.97（2026-01-05）
+fix: uni-app-x下安全区域使用--uni-safe-area-inset
+
+## 4.0.96（2026-01-05）
+fix: 修复digit工具方法
+
+## 4.0.95（2026-01-05）
+fix: 修复icon组件部分warning
+
+## 4.0.94（2026-01-04）
+improvment: 修复transition组件warning
+
+## 4.0.93（2026-01-04）
+improvment: 修复tabs组件css警告
+
+## 4.0.92（2026-01-04）
+fix: 修复演示首页图标不显示
+
+fix: list-item等组件报错
+
+## 4.0.91（2026-01-04）
+更新Readme
+
+## 4.0.90（2026-01-03）
+fix: 修复box组件示例sass变量前缀
+
+## 4.0.89（2025-12-31）
+improvment: number-box等组件warning处理
+
+## 4.0.8（2025-12-30）
+fix: 修复 transition组件适配后warning
+
+## 4.0.7（2025-12-29）
+fix: 修复list-item组件warning
+
+## 4.0.6（2025-12-29）
+fix: transition动画warning修复
+
+## 4.0.5（2025-12-29）
+fix:  修复Readme标签内容
+
+## 4.0.4（2025-12-29）
+fix: colorGradient方法适配uts
+
+## 4.0.3（2025-12-27）
+fix: 增加uni_modules插件依赖
+
+## 4.0.2（2025-12-26）
+LICENSE更新
+
+## 4.0.1（2025-12-26）
+fix: 修复文档网址
+
+## 4.0.0（2025-12-26）
+初步发布uni-app-x版本
