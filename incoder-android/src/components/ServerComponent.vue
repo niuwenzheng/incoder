@@ -9,8 +9,8 @@
     </div>
 
     <div v-if="serverHost" class="server-info">
-      <text class="info-label">当前服务器</text>
-      <text class="server-address">{{ serverHost }}</text>
+      <span class="info-label">当前服务器</span>
+      <span class="server-address">{{ serverHost }}</span>
       <button class="reset-btn" @click="scanQRCode">重新配置</button>
     </div>
 
@@ -18,7 +18,7 @@
       <div class="scan-icon-wrap">
         <span class="scan-icon">📱</span>
       </div>
-      <text class="scan-hint">请扫描桌面软件的二维码完成配对</text>
+      <span class="scan-hint">请扫描桌面软件的二维码完成配对</span>
       <button class="scan-btn" @click="scanQRCode">扫码连接</button>
     </div>
   </div>
