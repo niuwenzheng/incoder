@@ -17,7 +17,7 @@
 				开始录入
 			</button>
 		</view>
-
+		<up-button text="月落"></up-button>
 		<!-- 底部装饰 -->
 		<view class="footer">
 			<text class="footer-text">扫码录入 · 高效便捷</text>
