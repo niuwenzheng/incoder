@@ -25,8 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useServerHost } from '../../composables/useServerHost'
+import { useServerHost } from '../composables/useServerHost'
 
 const { serverHost, getServerHost, setServerHost } = useServerHost()
 
@@ -44,9 +43,7 @@ const scanQRCode = async () => {
   }
 }
 
-onMounted(() => {
-  getServerHost()
-})
+getServerHost()
 </script>
 
 <style scoped>

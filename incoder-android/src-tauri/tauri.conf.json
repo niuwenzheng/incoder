@@ -4,8 +4,7 @@
   "version": "1.0.0",
   "identifier": "com.incoder.app",
   "build": {
-    "beforeDevCommand": "bun run dev",
-    "devUrl": "http://localhost:1421",
+    "beforeDevCommand": "bun run build",
     "beforeBuildCommand": "bun run build",
     "frontendDist": "../dist"
   },
@@ -25,5 +24,6 @@
       "icons/128x128@2x.png",
       "icons/icon.png"
     ]
-  }
+  },
+  "plugins": {}
 }
