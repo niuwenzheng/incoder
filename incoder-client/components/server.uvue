@@ -2,9 +2,15 @@
 	<view class="server-card">
 		<!-- 卡片标题 -->
 		<view class="card-header">
-			<text class="card-title">服务器连接</text>
+			<view class="title-wrapper">
+				<text class="card-icon">🔗</text>
+				<text class="card-title">服务器连接</text>
+			</view>
 			<view class="status-badge" :class="serverHost !== '' ? 'status-badge-connected' : 'status-badge-disconnected'">
-				<text class="status-dot" :class="serverHost !== '' ? 'status-dot-connected' : 'status-dot-disconnected'"></text>
+				<view class="status-dot-wrapper">
+					<view class="status-dot" :class="serverHost !== '' ? 'status-dot-connected' : 'status-dot-disconnected'"></view>
+					<view v-if="serverHost !== ''" class="status-dot-pulse"></view>
+				</view>
 				<text class="status-text" :class="serverHost !== '' ? 'status-text-connected' : 'status-text-disconnected'">
 					{{ serverHost !== '' ? '已连接' : '未连接' }}
 				</text>
@@ -13,25 +19,40 @@
 
 		<!-- 服务器地址显示 -->
 		<view v-if="serverHost" class="server-info">
-			<text class="info-label">当前服务器</text>
-			<text class="server-address">{{ serverHost }}</text>
-			<button class="reset-btn" @click="scan" @touchstart="onResetBtnTouchStart" @touchend="onResetBtnTouchEnd">
-				重新配置
-			</button>
+			<view class="info-row">
+				<text class="info-label">当前服务器</text>
+				<view class="info-actions">
+					<button class="copy-btn" @click="copyAddress">
+						<text class="copy-icon">📋</text>
+					</button>
+					<button class="reset-btn" @click="scan">
+						<text class="reset-icon">🔄</text>
+					</button>
+				</view>
+			</view>
+			<view class="address-wrapper">
+				<text class="server-address">{{ serverHost }}</text>
+			</view>
+			<view class="connection-hint">
+				<text class="hint-icon">✓</text>
+				<text class="hint-text">连接成功，可以开始录入数据</text>
+			</view>
 		</view>
 
-		<!-- 未连接时的扫码按钮 -->
+		<!-- 未连接时的扫码区域 -->
 		<view v-else class="scan-section">
-			<view class="scan-icon-wrap">
+			<view class="scan-icon-wrapper">
+				<view class="scan-bg-circle"></view>
 				<text class="scan-icon">📱</text>
 			</view>
-			<text class="scan-hint">请扫描桌面软件的二维码完成配对</text>
-			<button @click="scan" @touchstart="onScanBtnTouchStart" @touchend="onScanBtnTouchEnd">
-				扫码连接
+			<text class="scan-hint">扫描桌面软件的二维码完成配对</text>
+			<button class="scan-btn" @click="scan">
+				<text class="scan-btn-text">扫码连接</text>
 			</button>
 		</view>
 	</view>
 </template>
+
 <script lang="uts" setup>
 	import { ref } from 'vue'
 	import { setServerHost, getServerHost } from '../common/index.uts'
@@ -40,31 +61,30 @@
 
 	const scan = () => {
 		uni.scanCode({
-			success: (res : ScanCodeSuccess) => {
-				console.log('res: ', res);
+			success: (res: ScanCodeSuccess) => {
 				serverHost.value = res.result
 				setServerHost(serverHost.value)
+				uni.showToast({
+					title: '连接成功',
+					icon: 'success'
+				})
 			},
-			fail: (err : ScanCodeFail) => {
+			fail: (err: ScanCodeFail) => {
 				console.log('err: ', err);
 			}
 		});
 	}
 
-	function onScanBtnTouchStart() {
-		console.log('扫码按钮按下')
-	}
-
-	function onScanBtnTouchEnd() {
-		console.log('扫码按钮释放')
-	}
-
-	function onResetBtnTouchStart() {
-		console.log('重新配置按钮按下')
-	}
-
-	function onResetBtnTouchEnd() {
-		console.log('重新配置按钮释放')
+	const copyAddress = () => {
+		uni.setClipboardData({
+			data: serverHost.value,
+			success: () => {
+				uni.showToast({
+					title: '已复制',
+					icon: 'success'
+				})
+			}
+		})
 	}
 
 	async function init() {
@@ -92,6 +112,17 @@
 		margin-bottom: 20px;
 	}
 
+	.title-wrapper {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.card-icon {
+		font-size: 22px;
+		margin-right: 10px;
+	}
+
 	.card-title {
 		font-size: 18px;
 		font-weight: 700;
@@ -103,8 +134,9 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		padding: 6px 12px;
+		padding: 8px 14px;
 		border-radius: 20px;
+		transition: all 0.3s ease;
 	}
 
 	.status-badge-connected {
@@ -115,11 +147,18 @@
 		background-color: #ffebee;
 	}
 
-	.status-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 4px;
+	.status-dot-wrapper {
+		position: relative;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
 		margin-right: 6px;
+	}
+
+	.status-dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 5px;
 	}
 
 	.status-dot-connected {
@@ -130,9 +169,32 @@
 		background-color: #f44336;
 	}
 
+	.status-dot-pulse {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 10px;
+		height: 10px;
+		border-radius: 5px;
+		background-color: #4caf50;
+		animation: pulse 2s ease-in-out infinite;
+	}
+
+	@keyframes pulse {
+		0%, 100% {
+			opacity: 1;
+			transform: translate(-50%, -50%) scale(1);
+		}
+		50% {
+			opacity: 0;
+			transform: translate(-50%, -50%) scale(2);
+		}
+	}
+
 	.status-text {
-		font-size: 12px;
-		font-weight: 500;
+		font-size: 13px;
+		font-weight: 600;
 	}
 
 	.status-text-connected {
@@ -145,39 +207,94 @@
 
 	/* 服务器信息 */
 	.server-info {
-		background-color: #f8f9fa;
-		border-radius: 12px;
-		padding: 16px;
+		background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+		border-radius: 16px;
+		padding: 20px;
+		border: 2px solid #e9ecef;
+	}
+
+	.info-row {
 		display: flex;
-		flex-direction: column;
-	}
-
-	.info-label {
-		font-size: 12px;
-		color: #999999;
-		margin-bottom: 4px;
-	}
-
-	.server-address {
-		font-size: 14px;
-		color: #333333;
-		font-weight: 500;
-		word-break: break-all;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
 		margin-bottom: 12px;
 	}
 
-	.reset-btn {
+	.info-label {
+		font-size: 13px;
+		color: #999999;
+		font-weight: 500;
+	}
+
+	.info-actions {
+		display: flex;
+		flex-direction: row;
+		gap: 8px;
+	}
+
+	.copy-btn, .reset-btn {
+		width: 36px;
+		height: 36px;
+		border-radius: 10px;
 		background-color: #ffffff;
 		border: 1px solid #e0e0e0;
-		border-radius: 8px;
-		padding: 10px 16px;
-		align-self: flex-start;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		transition: all 0.3s ease;
 	}
 
-	.reset-btn:active {
-		transform: translateY(2px);
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	.copy-btn:active, .reset-btn:active {
+		transform: scale(0.95);
+		background-color: #f5f5f5;
+	}
+
+	.copy-icon, .reset-icon {
+		font-size: 18px;
+	}
+
+	.address-wrapper {
+		background-color: #ffffff;
+		border-radius: 12px;
+		padding: 16px;
+		margin-bottom: 12px;
+		border: 1px solid #e9ecef;
+	}
+
+	.server-address {
+		font-size: 15px;
+		color: #333333;
+		font-weight: 600;
+		word-break: break-all;
+		line-height: 1.5;
+	}
+
+	.connection-hint {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding: 12px 16px;
+		background-color: #e8f5e9;
+		border-radius: 12px;
+	}
+
+	.hint-icon {
+		width: 20px;
+		height: 20px;
+		background-color: #4caf50;
+		color: #ffffff;
+		border-radius: 10px;
+		text-align: center;
+		line-height: 20px;
+		font-size: 12px;
+		font-weight: bold;
+		margin-right: 10px;
+	}
+
+	.hint-text {
+		font-size: 13px;
+		color: #2e7d32;
 	}
 
 	/* 扫码区域 */
@@ -185,46 +302,71 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 20px 0;
+		padding: 24px 0;
 	}
 
-	.scan-icon-wrap {
-		width: 80px;
-		height: 80px;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		border-radius: 20px;
+	.scan-icon-wrapper {
+		position: relative;
+		width: 100px;
+		height: 100px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		margin-bottom: 16px;
-		box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+		margin-bottom: 20px;
+	}
+
+	.scan-bg-circle {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		border-radius: 28px;
+		animation: rotate 20s linear infinite;
+		opacity: 0.1;
+	}
+
+	@keyframes rotate {
+		to { transform: rotate(360deg); }
 	}
 
 	.scan-icon {
-		font-size: 36px;
+		font-size: 48px;
+		position: relative;
+		z-index: 1;
+		animation: float 3s ease-in-out infinite;
+	}
+
+	@keyframes float {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-8px); }
 	}
 
 	.scan-hint {
 		font-size: 14px;
 		color: #666666;
-		margin-bottom: 20px;
-		line-height: 1.5;
+		margin-bottom: 24px;
+		line-height: 1.6;
 		text-align: center;
-		padding: 0 20px;
+		padding: 0 30px;
 	}
 
 	.scan-btn {
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		border-radius: 12px;
-		padding: 14px 32px;
-		transition: all 0.3s ease;
-		color: #ffffff;
-		font-size: 16px;
-		font-weight: bold;
+		border-radius: 16px;
+		padding: 16px 48px;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
 	}
 
 	.scan-btn:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+		transform: translateY(2px) scale(0.98);
+		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.25);
+	}
+
+	.scan-btn-text {
+		color: #ffffff;
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 1px;
 	}
 </style>

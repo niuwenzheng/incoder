@@ -2,175 +2,276 @@
 	<scroll-view class="page-container" scroll-y>
 		<!-- 顶部标题区域 -->
 		<view class="header">
-			<text class="app-title">Incoder</text>
-			<text class="app-subtitle">数据录入助手</text>
+			<view class="logo-wrapper">
+				<text class="logo-icon">📱</text>
+				<text class="app-title">Incoder</text>
+			</view>
+			<text class="app-subtitle">智能数据录入助手</text>
+			<view class="decoration-line"></view>
 		</view>
 
-		<!-- 服务器配置卡片 -->
-		<view>
-			<Server />
+		<!-- 功能卡片区域 -->
+		<view class="cards-section">
+			<!-- 服务器配置卡片 -->
+			<view class="card-wrapper">
+				<Server />
+			</view>
+
+			<!-- 统计数据卡片 -->
+			<view class="stats-card">
+				<view class="stat-item">
+					<text class="stat-icon">📊</text>
+					<text class="stat-value">0</text>
+					<text class="stat-label">今日录入</text>
+				</view>
+				<view class="stat-divider"></view>
+				<view class="stat-item">
+					<text class="stat-icon">✅</text>
+					<text class="stat-value">0</text>
+					<text class="stat-label">成功</text>
+				</view>
+				<view class="stat-divider"></view>
+				<view class="stat-item">
+					<text class="stat-icon">⏱️</text>
+					<text class="stat-value">--</text>
+					<text class="stat-label">耗时</text>
+				</view>
+			</view>
 		</view>
 
 		<!-- 开始录入按钮 -->
 		<view class="action-section">
-			<button class="start-btn" @click="toCoder" @touchstart="onBtnTouchStart" @touchend="onBtnTouchEnd">
-				开始录入
+			<button class="start-btn" @click="toCoder">
+				<view class="start-btn-content">
+					<text class="start-btn-icon">🚀</text>
+					<text class="start-btn-text">开始录入</text>
+					<text class="start-btn-sub">点击进入扫码模式</text>
+				</view>
 			</button>
 		</view>
-		<up-button text="月落"></up-button>
+
 		<!-- 底部装饰 -->
 		<view class="footer">
-			<text class="footer-text">扫码录入 · 高效便捷</text>
+			<view class="footer-icons">
+				<text class="footer-icon">⚡</text>
+				<text class="footer-icon">🔒</text>
+				<text class="footer-icon">☁️</text>
+			</view>
+			<text class="footer-text">高效 · 安全 · 云端同步</text>
 		</view>
 	</scroll-view>
 </template>
 
 <script setup lang="uts">
 	import Server from "../../components/server.uvue"
-	const title = ref('Hello')
 
 	function toCoder() {
 		uni.navigateTo({
-			url: '/pages/coder/index'
+			url: '/pages/coder/index',
+			animationType: 'slide-in-right',
+			animationDuration: 300
 		})
-	}
-
-	function onBtnTouchStart() {
-		console.log('按钮按下')
-	}
-
-	function onBtnTouchEnd() {
-		console.log('按钮释放')
 	}
 </script>
 
 <style>
 	.page-container {
-		padding: 40px 24px;
+		padding: 0;
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+		background: linear-gradient(180deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
 		min-height: 100%;
 	}
 
 	/* 头部样式 */
 	.header {
+		padding: 60px 24px 40px;
 		text-align: center;
-		margin-bottom: 40px;
+	}
+
+	.logo-wrapper {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 16px;
+	}
+
+	.logo-icon {
+		font-size: 48px;
+		margin-right: 12px;
+		animation: bounce 2s ease-in-out infinite;
+	}
+
+	@keyframes bounce {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-10px); }
 	}
 
 	.app-title {
-		font-size: 36px;
-		font-weight: bold;
+		font-size: 42px;
+		font-weight: 900;
 		color: #ffffff;
-		letter-spacing: 2px;
-		text-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+		letter-spacing: 3px;
+		text-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 	}
 
 	.app-subtitle {
 		display: block;
-		margin-top: 8px;
 		font-size: 16px;
-		color: rgba(255, 255, 255, 0.85);
+		color: rgba(255, 255, 255, 0.9);
 		font-weight: 400;
+		letter-spacing: 1px;
+	}
+
+	.decoration-line {
+		width: 60px;
+		height: 4px;
+		background: linear-gradient(90deg, transparent, #ffffff, transparent);
+		margin: 20px auto 0;
+		border-radius: 2px;
+	}
+
+	/* 卡片区域 */
+	.cards-section {
+		padding: 0 20px;
+		margin-top: -30px;
+	}
+
+	.card-wrapper {
+		margin-bottom: 16px;
+	}
+
+	/* 统计卡片 */
+	.stats-card {
+		background-color: #ffffff;
+		border-radius: 20px;
+		padding: 24px;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+		display: flex;
+		flex-direction: row;
+		justify-content: space-around;
+		align-items: center;
+	}
+
+	.stat-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		flex: 1;
+	}
+
+	.stat-icon {
+		font-size: 24px;
+		margin-bottom: 8px;
+	}
+
+	.stat-value {
+		font-size: 28px;
+		font-weight: 900;
+		color: #667eea;
+		margin-bottom: 4px;
+	}
+
+	.stat-label {
+		font-size: 12px;
+		color: #999999;
+	}
+
+	.stat-divider {
+		width: 1px;
+		height: 40px;
+		background: linear-gradient(180deg, transparent, #e0e0e0, transparent);
 	}
 
 	/* 操作区域 */
 	.action-section {
+		padding: 24px;
 		margin-top: 24px;
 	}
 
 	.start-btn {
 		background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
 		border: none;
-		border-radius: 16px;
-		padding: 20px 32px;
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: center;
+		border-radius: 24px;
+		padding: 0;
+		width: 100%;
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
 		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-		width: 100%;
-		position: relative;
 		overflow: hidden;
-	}
-
-	.start-btn::after {
-		content: '';
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		width: 0;
-		height: 0;
-		border-radius: 50%;
-		background: rgba(102, 126, 234, 0.3);
-		transform: translate(-50%, -50%);
-		transition: width 0.6s ease, height 0.6s ease;
-	}
-
-	.start-btn:active::after {
-		width: 300px;
-		height: 300px;
+		position: relative;
 	}
 
 	.start-btn:active {
-		transform: scale(0.98) translateY(2px);
+		transform: scale(0.98);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 	}
 
-	.start-btn:hover {
-		transform: translateY(-2px);
-		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+	.start-btn-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 28px 32px;
 	}
 
-	.btn-icon {
-		font-size: 24px;
-		margin-right: 12px;
-		display: inline-block;
-		transition: transform 0.3s ease;
+	.start-btn-icon {
+		font-size: 40px;
+		margin-bottom: 12px;
+		animation: pulse 2s ease-in-out infinite;
 	}
 
-	.start-btn:hover .btn-icon {
-		transform: scale(1.2) rotate(-10deg);
+	@keyframes pulse {
+		0%, 100% { transform: scale(1); }
+		50% { transform: scale(1.1); }
 	}
 
-	.btn-text {
-		font-size: 18px;
-		font-weight: bold;
+	.start-btn-text {
+		font-size: 22px;
+		font-weight: 900;
 		color: #667eea;
+		letter-spacing: 2px;
+		margin-bottom: 6px;
+	}
+
+	.start-btn-sub {
+		font-size: 13px;
+		color: #999999;
 	}
 
 	/* 底部 */
 	.footer {
 		margin-top: auto;
-		padding-top: 40px;
+		padding: 40px 24px;
 		text-align: center;
+	}
+
+	.footer-icons {
+		display: flex;
+		flex-direction: row;
+		justify-content: center;
+		gap: 24px;
+		margin-bottom: 12px;
+	}
+
+	.footer-icon {
+		font-size: 24px;
+		opacity: 0.8;
+		animation: float 3s ease-in-out infinite;
+	}
+
+	.footer-icon:nth-child(1) { animation-delay: 0s; }
+	.footer-icon:nth-child(2) { animation-delay: 0.5s; }
+	.footer-icon:nth-child(3) { animation-delay: 1s; }
+
+	@keyframes float {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-5px); }
 	}
 
 	.footer-text {
 		font-size: 13px;
-		color: rgba(255, 255, 255, 0.6);
-		position: relative;
-		display: inline-block;
-	}
-
-	.footer-text::before,
-	.footer-text::after {
-		content: '';
-		position: absolute;
-		top: 50%;
-		width: 30px;
-		height: 1px;
-		background: rgba(255, 255, 255, 0.4);
-	}
-
-	.footer-text::before {
-		left: -40px;
-	}
-
-	.footer-text::after {
-		right: -40px;
+		color: rgba(255, 255, 255, 0.7);
+		letter-spacing: 1px;
 	}
 </style>

@@ -3,15 +3,21 @@
 		<!-- 页面标题 -->
 		<view class="page-header">
 			<text class="page-title">数据录入</text>
+			<text class="page-subtitle">扫描二维码快速录入数据</text>
 		</view>
 
 		<!-- 录入表单卡片 -->
 		<view class="form-card">
 			<!-- 姓名输入 -->
 			<view class="form-group">
-				<text class="form-label">录入人姓名</text>
+				<view class="label-wrapper">
+					<text class="form-label">录入人姓名</text>
+					<text class="required-mark">*</text>
+				</view>
 				<view class="input-wrapper" :class="{ 'input-wrapper-focused': isInputFocused }">
-					<text class="input-icon">👤</text>
+					<view class="input-icon-wrapper">
+						<text class="input-icon">👤</text>
+					</view>
 					<input
 						class="form-input"
 						@input="nameValue"
@@ -21,49 +27,75 @@
 						placeholder="请输入您的姓名"
 						placeholder-class="placeholder"
 					/>
+					<view v-if="name" class="input-clear" @click="clearName">
+						<text class="clear-icon">✕</text>
+					</view>
 				</view>
 			</view>
 
 			<!-- 扫码按钮 -->
-			<button class="scan-button" @click="doScan" @touchstart="onScanBtnTouchStart" @touchend="onScanBtnTouchEnd">
-				<view class="scan-button-content">
-					<text class="scan-button-icon">📷</text>
-					<text class="scan-button-text">开始扫码</text>
-				</view>
-			</button>
+			<view class="scan-section">
+				<button class="scan-button" @click="doScan">
+					<view class="scan-button-content">
+						<view class="scan-icon-wrapper">
+							<text class="scan-button-icon">📷</text>
+						</view>
+						<text class="scan-button-text">开始扫码</text>
+						<text class="scan-button-sub">点击扫描二维码</text>
+					</view>
+				</button>
+			</view>
+
+			<!-- 扫码状态 -->
+			<view v-if="scanning" class="scanning-status">
+				<view class="scanning-spinner"></view>
+				<text class="scanning-text">正在扫码中...</text>
+				<button class="cancel-scan-btn" @click="cancelScan">取消</button>
+			</view>
 
 			<!-- 操作提示 -->
 			<view class="tips-section">
-				<text class="tips-title">操作说明</text>
+				<view class="tips-header">
+					<text class="tips-icon">💡</text>
+					<text class="tips-title">操作说明</text>
+				</view>
 				<view class="tips-list">
 					<view class="tip-item">
-						<text class="tip-number">1</text>
+						<view class="tip-number">1</view>
 						<text class="tip-text">输入您的姓名</text>
 					</view>
 					<view class="tip-item">
-						<text class="tip-number">2</text>
+						<view class="tip-number">2</view>
 						<text class="tip-text">点击扫码按钮扫描二维码</text>
 					</view>
 					<view class="tip-item">
-						<text class="tip-number">3</text>
+						<view class="tip-number">3</view>
 						<text class="tip-text">数据将自动上传至服务器</text>
 					</view>
 				</view>
 			</view>
 		</view>
+
+		<!-- 返回按钮 -->
+		<view class="back-section">
+			<button class="back-btn" @click="goBack">
+				<text class="back-icon">←</text>
+				<text class="back-text">返回</text>
+			</button>
+		</view>
 	</scroll-view>
 </template>
+
 <script lang="uts" setup>
 	import { ref } from 'vue'
 	import { apiSendData } from '../../api/index.uts'
 
-	// 定义响应式数据
-	const title = ref('scanCode')
 	const name = ref("")
 	const isInputFocused = ref(false)
 	const shouldContinueScan = ref(false)
+	const scanning = ref(false)
 
-	const nameValue = (e : UniInputEvent) => {
+	const nameValue = (e: UniInputEvent) => {
 		name.value = e.detail.value
 	}
 
@@ -75,21 +107,28 @@
 		isInputFocused.value = false
 	}
 
-	function onScanBtnTouchStart() {
-		console.log('扫码按钮按下')
+	function clearName() {
+		name.value = ""
 	}
 
-	function onScanBtnTouchEnd() {
-		console.log('扫码按钮释放')
+	function goBack() {
+		shouldContinueScan.value = false
+		uni.navigateBack()
 	}
 
-	const scan = () : Promise<string> => {
+	function cancelScan() {
+		shouldContinueScan.value = false
+		scanning.value = false
+		uni.hideLoading()
+	}
+
+	const scan = (): Promise<string> => {
 		return new Promise((res, rej) => {
 			uni.scanCode({
-				success: (data : ScanCodeSuccess) => {
+				success: (data: ScanCodeSuccess) => {
 					res(data.result)
 				},
-				fail: (err : ScanCodeFail) => {
+				fail: (err: ScanCodeFail) => {
 					rej(err)
 				}
 			});
@@ -97,46 +136,75 @@
 	}
 
 	const doScan = async () => {
-		shouldContinueScan.value = true
-		
-		while (shouldContinueScan.value) {
-			const str = await scan()
-			const list : string[] = str.split(',')
-
-			const res = await apiSendData({
-				name: name.value,
-				code: list[3],
-				data: str
+		if (!name.value) {
+			uni.showToast({
+				title: '请先输入姓名',
+				icon: 'none'
 			})
-			
-			if (res.status == "success") {
-				shouldContinueScan.value = false
-				uni.showModal({
-					title: '录入成功',
-					content: '是否继续扫码录入？',
-					confirmText: '继续',
-					cancelText: '返回',
-					success: (result : UniShowModalResult) => {
-						if (result.confirm) {
-							shouldContinueScan.value = true
+			return
+		}
+
+		scanning.value = true
+		shouldContinueScan.value = true
+
+		try {
+			while (shouldContinueScan.value) {
+				const str = await scan()
+				const list: string[] = str.split(',')
+
+				uni.showLoading({ title: '上传中...' })
+
+				const res = await apiSendData({
+					name: name.value,
+					code: list[3],
+					data: str
+				})
+
+				uni.hideLoading()
+
+				if (res.status == "success") {
+					scanning.value = false
+					shouldContinueScan.value = false
+					uni.showModal({
+						title: '✅ 录入成功',
+						content: '是否继续扫码录入？',
+						confirmText: '继续',
+						cancelText: '返回',
+						success: (result: UniShowModalResult) => {
+							if (result.confirm) {
+								shouldContinueScan.value = true
+								scanning.value = true
+							} else {
+								goBack()
+							}
 						}
-					}
-				})
-			} else if (res.status == "duplicate") {
-				shouldContinueScan.value = false
-				uni.showModal({
-					title: '数据重复',
-					content: '该记录已存在，请勿重复录入',
-					showCancel: false
-				})
-			} else {
-				shouldContinueScan.value = false
-				uni.showModal({
-					title: '录入失败',
-					content: '请检查网络连接后重试',
-					showCancel: false
-				})
+					})
+				} else if (res.status == "duplicate") {
+					scanning.value = false
+					shouldContinueScan.value = false
+					uni.showModal({
+						title: '⚠️ 数据重复',
+						content: '该记录已存在，请勿重复录入',
+						showCancel: false
+					})
+				} else {
+					scanning.value = false
+					shouldContinueScan.value = false
+					uni.showModal({
+						title: '❌ 录入失败',
+						content: '请检查网络连接后重试',
+						showCancel: false
+					})
+				}
 			}
+		} catch (error) {
+			scanning.value = false
+			shouldContinueScan.value = false
+			uni.showModal({
+				title: '扫码失败',
+				content: '请重试',
+				showCancel: false
+			})
 		}
 	}
 </script>
@@ -147,39 +215,60 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
+		background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+		min-height: 100%;
 	}
 
 	/* 页面头部 */
 	.page-header {
 		margin-bottom: 24px;
+		text-align: center;
 	}
 
 	.page-title {
-		font-size: 28px;
-		font-weight: bold;
+		font-size: 32px;
+		font-weight: 900;
 		color: #ffffff;
+		display: block;
+		margin-bottom: 8px;
 		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	}
+
+	.page-subtitle {
+		font-size: 14px;
+		color: rgba(255, 255, 255, 0.85);
 	}
 
 	/* 表单卡片 */
 	.form-card {
 		background-color: #ffffff;
-		border-radius: 20px;
+		border-radius: 24px;
 		padding: 28px 24px;
-		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
 	}
 
 	/* 表单组 */
 	.form-group {
-		margin-bottom: 24px;
+		margin-bottom: 28px;
+	}
+
+	.label-wrapper {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		margin-bottom: 12px;
 	}
 
 	.form-label {
-		font-size: 14px;
-		font-weight: 600;
+		font-size: 15px;
+		font-weight: 700;
 		color: #333333;
-		margin-bottom: 10px;
-		display: block;
+	}
+
+	.required-mark {
+		color: #ff4757;
+		font-size: 18px;
+		margin-left: 4px;
 	}
 
 	/* 输入框包装 */
@@ -189,20 +278,31 @@
 		align-items: center;
 		background-color: #f8f9fa;
 		border: 2px solid #e9ecef;
-		border-radius: 12px;
+		border-radius: 16px;
 		padding: 4px 16px;
 		transition: all 0.3s ease;
+		position: relative;
 	}
 
 	.input-wrapper-focused {
 		border-color: #667eea;
 		background-color: #ffffff;
-		box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+		box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+	}
+
+	.input-icon-wrapper {
+		width: 40px;
+		height: 40px;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		border-radius: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-right: 12px;
 	}
 
 	.input-icon {
 		font-size: 20px;
-		margin-right: 12px;
 	}
 
 	.form-input {
@@ -217,40 +317,120 @@
 		color: #adb5bd;
 	}
 
-	/* 扫码按钮 */
+	.input-clear {
+		width: 32px;
+		height: 32px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-left: 8px;
+	}
+
+	.clear-icon {
+		font-size: 18px;
+		color: #999999;
+	}
+
+	/* 扫码区域 */
+	.scan-section {
+		margin: 32px 0;
+	}
+
 	.scan-button {
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 		border: none;
-		border-radius: 14px;
+		border-radius: 20px;
 		padding: 0;
-		margin-top: 8px;
-		box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-		transition: all 0.3s ease;
 		width: 100%;
+		box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		overflow: hidden;
 	}
 
 	.scan-button:active {
-		transform: translateY(2px);
-		box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+		transform: scale(0.98);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
 	}
 
 	.scan-button-content {
 		display: flex;
-		flex-direction: row;
+		flex-direction: column;
+		align-items: center;
+		padding: 32px 24px;
+	}
+
+	.scan-icon-wrapper {
+		width: 72px;
+		height: 72px;
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: 24px;
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 18px 32px;
+		margin-bottom: 16px;
+		backdrop-filter: blur(10px);
 	}
 
 	.scan-button-icon {
-		font-size: 24px;
-		margin-right: 10px;
+		font-size: 36px;
 	}
 
 	.scan-button-text {
-		font-size: 18px;
-		font-weight: 600;
+		font-size: 20px;
+		font-weight: 700;
 		color: #ffffff;
+		margin-bottom: 6px;
+		letter-spacing: 1px;
+	}
+
+	.scan-button-sub {
+		font-size: 13px;
+		color: rgba(255, 255, 255, 0.8);
+	}
+
+	/* 扫码状态 */
+	.scanning-status {
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 16px;
+		padding: 24px;
+		margin: 24px 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		backdrop-filter: blur(10px);
+	}
+
+	.scanning-spinner {
+		width: 40px;
+		height: 40px;
+		border: 4px solid rgba(255, 255, 255, 0.3);
+		border-top-color: #ffffff;
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+		margin-bottom: 16px;
+	}
+
+	@keyframes spin {
+		to { transform: rotate(360deg); }
+	}
+
+	.scanning-text {
+		font-size: 16px;
+		color: #ffffff;
+		margin-bottom: 16px;
+	}
+
+	.cancel-scan-btn {
+		background: rgba(255, 255, 255, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		border-radius: 12px;
+		padding: 10px 32px;
+		color: #ffffff;
+		font-size: 15px;
+	}
+
+	.cancel-scan-btn:active {
+		background: rgba(255, 255, 255, 0.3);
 	}
 
 	/* 提示区域 */
@@ -260,11 +440,22 @@
 		border-top: 1px solid #f0f0f0;
 	}
 
-	.tips-title {
-		font-size: 14px;
-		font-weight: 600;
-		color: #666666;
+	.tips-header {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
 		margin-bottom: 16px;
+	}
+
+	.tips-icon {
+		font-size: 20px;
+		margin-right: 8px;
+	}
+
+	.tips-title {
+		font-size: 15px;
+		font-weight: 700;
+		color: #666666;
 	}
 
 	.tips-list {
@@ -276,24 +467,64 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		margin-bottom: 12px;
+		margin-bottom: 14px;
+	}
+
+	.tip-item:last-child {
+		margin-bottom: 0;
 	}
 
 	.tip-number {
-		width: 24px;
-		height: 24px;
+		width: 28px;
+		height: 28px;
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		border-radius: 12px;
+		border-radius: 14px;
 		color: #ffffff;
-		font-size: 12px;
-		font-weight: bold;
+		font-size: 14px;
+		font-weight: 700;
 		text-align: center;
-		line-height: 24px;
-		margin-right: 12px;
+		line-height: 28px;
+		margin-right: 14px;
+		flex-shrink: 0;
 	}
 
 	.tip-text {
 		font-size: 14px;
 		color: #666666;
+		line-height: 1.5;
+	}
+
+	/* 返回按钮 */
+	.back-section {
+		margin-top: 24px;
+		text-align: center;
+	}
+
+	.back-btn {
+		background: rgba(255, 255, 255, 0.15);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		border-radius: 16px;
+		padding: 14px 40px;
+		display: inline-flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		color: #ffffff;
+		font-size: 16px;
+		transition: all 0.3s ease;
+	}
+
+	.back-btn:active {
+		background: rgba(255, 255, 255, 0.25);
+		transform: scale(0.98);
+	}
+
+	.back-icon {
+		font-size: 20px;
+		margin-right: 8px;
+	}
+
+	.back-text {
+		font-weight: 600;
 	}
 </style>
